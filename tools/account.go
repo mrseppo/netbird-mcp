@@ -90,14 +90,20 @@ func updateNetbirdAccount(ctx context.Context, args UpdateNetbirdAccountParams) 
 	} else {
 		client = mcpnetbird.NewNetbirdClient(ctx)
 	}
+	// The API is PUT /accounts/{accountId} and returns a single account.
+	// PUT /accounts (no ID) returns 404 on server >= 0.25.
 	var accounts []NetbirdAccount
-	if err := client.Put(ctx, "/accounts", args, &accounts); err != nil {
+	if err := client.Get(ctx, "/accounts", &accounts); err != nil {
 		return nil, err
 	}
 	if len(accounts) == 0 {
 		return nil, nil
 	}
-	return &accounts[0], nil
+	var account NetbirdAccount
+	if err := client.Put(ctx, "/accounts/"+accounts[0].ID, args, &account); err != nil {
+		return nil, err
+	}
+	return &account, nil
 }
 
 var UpdateNetbirdAccount = mcpnetbird.MustTool(
